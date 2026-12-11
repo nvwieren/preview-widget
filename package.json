@@ -1,0 +1,57 @@
+{
+  "name": "preview",
+  "widgetName": "Preview",
+  "version": "1.0.0",
+  "description": "Inline preview of images and PDF files in a Mendix application",
+  "copyright": "© 2026 - DISA EMEA",
+  "author": "Nick van Wieren",
+  "engines": {
+    "node": "^22.18.0"
+  },
+  "license": "Apache-2.0",
+  "config": {
+    "projectPath": "./tests/testProject",
+    "mendixHost": "http://localhost:8080",
+    "developmentPort": 3000
+  },
+  "packagePath": "disaemea",
+  "scripts": {
+    "start": "pluggable-widgets-tools start:server",
+    "dev": "pluggable-widgets-tools start:web",
+    "build": "pluggable-widgets-tools build:web",
+    "deploy:11": "node -e \"const v=require('./package.json').version,f='disaemea.Preview.mpk';require('fs').mkdirSync('tests/testProject11/widgets',{recursive:true});require('fs').copyFileSync('dist/'+v+'/'+f,'tests/testProject11/widgets/'+f);console.log('Copied '+f+' to tests/testProject11/widgets')\"",
+    "build:all": "npm run build && npm run deploy:11",
+    "lint": "pluggable-widgets-tools lint",
+    "lint:fix": "pluggable-widgets-tools lint:fix",
+    "test": "pluggable-widgets-tools test:unit:web",
+    "test:unit": "pluggable-widgets-tools test:unit:web",
+    "prerelease": "npm run lint",
+    "release": "pluggable-widgets-tools release:web"
+  },
+  "devDependencies": {
+    "@mendix/pluggable-widgets-tools": "~10.24.1",
+    "@types/big.js": "^6.0.2",
+    "@types/jest": "^30.0.0",
+    "mendix": "10.24.119653"
+  },
+  "dependencies": {
+    "classnames": "^2.5.1",
+    "pdfjs-dist": "^6.5.438"
+  },
+  "resolutions": {
+    "react": "~18.2.0",
+    "react-dom": "~18.2.0",
+    "@types/react": "~18.2.0",
+    "@types/react-dom": "~18.2.0",
+    "mendix": "10.24.119653"
+  },
+  "overrides": {
+    "react": "~18.2.0",
+    "react-dom": "~18.2.0",
+    "@types/react": "~18.2.0",
+    "@types/react-dom": "~18.2.0",
+    "glob@<=14.0.5": "^14.0.6",
+    "css-what@2.0.0 - 8.0.0": "^8.1.0",
+    "mendix": "10.24.119653"
+  }
+}

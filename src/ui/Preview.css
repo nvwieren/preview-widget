@@ -1,0 +1,209 @@
+/*
+ * Preview widget. Uses Atlas design tokens when available, with neutral fallbacks.
+ * Spacing values (12px) are mirrored in PdfViewer.tsx / ImageViewer.tsx (PAGE_GAP, FIT_GUTTER).
+ */
+.widget-preview {
+    display: flex;
+    flex-direction: column;
+    min-height: 120px;
+    overflow: hidden;
+    border: 1px solid var(--border-color-default, #ced0d3);
+    border-radius: var(--border-radius-default, 4px);
+    background-color: var(--bg-color, #fff);
+    color: var(--font-color-default, #0a1325);
+}
+
+.widget-preview__viewer {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* Toolbar */
+.widget-preview__toolbar {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border-color-default, #ced0d3);
+    background-color: var(--bg-color-secondary, #f8f8f8);
+}
+
+.widget-preview__toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.widget-preview__toolbar-group--end {
+    margin-left: auto;
+}
+
+.widget-preview__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--border-radius-default, 4px);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.widget-preview__button:hover:not(:disabled),
+.widget-preview__button:focus-visible {
+    border-color: var(--border-color-default, #ced0d3);
+    background-color: var(--bg-color, #fff);
+    color: inherit;
+    text-decoration: none;
+}
+
+.widget-preview__button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.widget-preview__select,
+.widget-preview__page-input {
+    height: 32px;
+    padding: 0 6px;
+    border: 1px solid var(--border-color-default, #ced0d3);
+    border-radius: var(--border-radius-default, 4px);
+    background-color: var(--bg-color, #fff);
+    color: inherit;
+    font: inherit;
+}
+
+.widget-preview__page-input {
+    width: 3.5em;
+    text-align: right;
+}
+
+.widget-preview__page-count {
+    white-space: nowrap;
+}
+
+.widget-preview__icon {
+    display: block;
+    flex-shrink: 0;
+}
+
+/* Scrollable viewport */
+.widget-preview__viewport {
+    position: relative; /* offsetParent for page position calculations */
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    background-color: var(--gray-lighter, #e9ebee);
+    outline: none;
+}
+
+.widget-preview__viewport:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--brand-primary, #264ae5);
+}
+
+/* PDF pages */
+.widget-preview__pages {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: max-content;
+    min-width: 100%;
+    padding: 12px;
+    box-sizing: border-box;
+}
+
+.widget-preview__page {
+    position: relative;
+    flex: 0 0 auto;
+    background-color: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.widget-preview__canvas-holder,
+.widget-preview__canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.widget-preview__page-spinner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin: -12px 0 0 -12px;
+}
+
+/* Images: margin auto centres the image and still allows scrolling to every edge when zoomed in. */
+.widget-preview__viewport--image {
+    display: flex;
+    padding: 12px;
+    box-sizing: border-box;
+}
+
+.widget-preview__image {
+    display: block;
+    flex: 0 0 auto;
+    max-width: none;
+    margin: auto;
+    background-color: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.widget-preview__image--loading {
+    position: absolute;
+    visibility: hidden;
+}
+
+/* Messages: empty, loading, error, unsupported */
+.widget-preview__message {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 100%;
+    padding: 16px;
+    box-sizing: border-box;
+    color: var(--font-color-detail, #6c717e);
+    text-align: center;
+}
+
+.widget-preview__message .widget-preview__icon {
+    width: 32px;
+    height: 32px;
+}
+
+.widget-preview__link {
+    color: var(--link-color, #264ae5);
+}
+
+.widget-preview__spinner {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    border: 3px solid var(--border-color-default, #ced0d3);
+    border-top-color: var(--brand-primary, #264ae5);
+    border-radius: 50%;
+    animation: widget-preview-spin 0.8s linear infinite;
+}
+
+@keyframes widget-preview-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .widget-preview__spinner {
+        animation-duration: 2.4s;
+    }
+}
