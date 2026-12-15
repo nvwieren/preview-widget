@@ -34,6 +34,10 @@ Requires **Node.js ^22.18.0** (enforced by `@mendix/pluggable-widgets-tools` 10.
 | `npm run lint`      | Lint                                                                    |
 | `npm run release`   | Production (minified) mpk                                               |
 
+### Test projects
+
+`tests/testProject` (Mendix 10.24.24) and `tests/testProject11` (Mendix 11.12.x) are committed without the Preview widget itself. After cloning, run `npm install` and `npm run build:all` before opening either project in Studio Pro, otherwise the pages that use the widget will show errors.
+
 ### Version pins (do not bump without testing on the minimum Mendix version)
 
 -   `react`, `react-dom`, `@types/react*`: `~18.2.0` — Mendix 10.24 ships React 18.2; Mendix 11 ships React 19, which runs React 18 code.
