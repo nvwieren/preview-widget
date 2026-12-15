@@ -121,10 +121,104 @@
 }
 
 .widget-preview__page {
+    /* --total-scale-factor is set inline by PdfPage.tsx; pdf.js sizes the text layer from it. */
+    --scale-round-x: 1px;
+    --scale-round-y: 1px;
     position: relative;
     flex: 0 0 auto;
     background-color: #fff;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+/*
+ * Selectable text over the canvas, rendered by pdf.js TextLayer.
+ * Adapted from .textLayer in pdfjs-dist/web/pdf_viewer.css; keep in step when upgrading pdf.js.
+ */
+.widget-preview__text-layer {
+    --min-font-size: 1;
+    --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+    --min-font-size-inv: calc(1 / var(--min-font-size));
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: clip;
+    color-scheme: only light;
+    line-height: 1;
+    letter-spacing: normal;
+    word-spacing: normal;
+    text-align: initial;
+    text-size-adjust: none;
+    -webkit-text-size-adjust: none;
+    forced-color-adjust: none;
+    transform-origin: 0 0;
+    caret-color: CanvasText;
+}
+
+.widget-preview__text-layer[data-main-rotation="90"] {
+    transform: rotate(90deg) translateY(-100%);
+}
+
+.widget-preview__text-layer[data-main-rotation="180"] {
+    transform: rotate(180deg) translate(-100%, -100%);
+}
+
+.widget-preview__text-layer[data-main-rotation="270"] {
+    transform: rotate(270deg) translateX(-100%);
+}
+
+.widget-preview__text-layer span,
+.widget-preview__text-layer br {
+    position: absolute;
+    color: transparent;
+    white-space: pre;
+    cursor: text;
+    transform-origin: 0% 0%;
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+.widget-preview__text-layer > :not(.markedContent),
+.widget-preview__text-layer .markedContent span:not(.markedContent) {
+    --font-height: 0;
+    --scale-x: 1;
+    --rotate: 0deg;
+    z-index: 1;
+    font-size: calc(var(--text-scale-factor) * var(--font-height));
+    transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.widget-preview__text-layer .markedContent {
+    display: contents;
+}
+
+.widget-preview__text-layer span[role="img"] {
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: default;
+}
+
+.widget-preview__text-layer ::selection {
+    background: rgba(0, 0, 255, 0.25);
+    background: color-mix(in srgb, AccentColor, transparent 50%);
+    color: transparent;
+}
+
+.widget-preview__text-layer br::selection {
+    background: transparent;
+}
+
+.widget-preview__text-layer .endOfContent {
+    display: block;
+    position: absolute;
+    inset: 100% 0 0;
+    z-index: 0;
+    cursor: default;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.widget-preview__text-layer.selecting .endOfContent {
+    top: 0;
 }
 
 .widget-preview__canvas-holder,
