@@ -1,6 +1,10 @@
 // Extends the default pluggable-widgets-tools build: ships the pdf.js worker and its runtime
-// assets (wasm decoders, CMaps, standard fonts, ICC profiles) next to the widget bundle, so they
-// end up in the .mpk under widgets/disaemea/preview/pdfjs/ and are served by the Mendix runtime.
+// assets (wasm decoders, CMaps, standard fonts, ICC profiles) in the widget's assets folder, so
+// they end up in the .mpk under disaemea/preview/assets/pdfjs/ and are served by the Mendix runtime.
+//
+// They must live under assets/: the React client's bundler (Rollup or rspack, Mendix 10 and 11)
+// copies everything under **/assets/** to dist/ as-is, but drops other *.js/*.mjs files such as
+// the pdf.js worker. The Dojo client serves the widgets/ folder directly.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -9,7 +13,10 @@ const require = createRequire(import.meta.url);
 const pdfjsRoot = dirname(require.resolve("pdfjs-dist/package.json"));
 
 /** Folder inside the widget output dir; must match PDFJS_ASSET_DIR in src/utils/pdfjs.ts. */
-const TARGET_DIR = "pdfjs";
+const TARGET_DIR = "assets/pdfjs";
+
+/** Placeholder in src/utils/pdfjs.ts for the folder the Mendix client serves widget files from. */
+const CLIENT_ROOT_PLACEHOLDER = "__PREVIEW_CLIENT_ROOT__";
 
 const assets = [
     { from: join(pdfjsRoot, "legacy/build/pdf.worker.min.mjs"), to: "pdf.worker.min.mjs" },
@@ -42,6 +49,32 @@ function pdfjsAssets() {
     };
 }
 
+/**
+ * Fills in where the Mendix client serves this bundle's widget files, like the url plugin of
+ * pluggable-widgets-tools does for imported images: Preview.mjs runs in the React client, which
+ * serves them from dist/; Preview.js runs in the Dojo client, which serves them from widgets/.
+ */
+function clientRoot(format) {
+    const root = format === "es" ? "dist/" : "widgets/";
+    let replaced = false;
+    return {
+        name: "preview-client-root",
+        transform(code) {
+            if (!code.includes(CLIENT_ROOT_PLACEHOLDER)) {
+                return null;
+            }
+            replaced = true;
+            // Same-line replacement that moves no code, so the existing source map stays valid.
+            return { code: code.replaceAll(CLIENT_ROOT_PLACEHOLDER, root), map: null };
+        },
+        buildEnd(error) {
+            if (!error && !replaced) {
+                this.error(`${CLIENT_ROOT_PLACEHOLDER} not found; keep it in sync with src/utils/pdfjs.ts`);
+            }
+        }
+    };
+}
+
 /** Only the runtime widget bundles (Preview.js for Dojo, Preview.mjs for the React client) get the assets. */
 function isWidgetBundle(config) {
     return [config.output]
@@ -51,5 +84,7 @@ function isWidgetBundle(config) {
 
 export default args =>
     args.configDefaultConfig.map(config =>
-        isWidgetBundle(config) ? { ...config, plugins: [...config.plugins, pdfjsAssets()] } : config
+        isWidgetBundle(config)
+            ? { ...config, plugins: [...config.plugins, pdfjsAssets(), clientRoot(config.output.format)] }
+            : config
     );
