@@ -6,10 +6,16 @@ export { normalizeUnicode, TextLayer } from "pdfjs-dist/legacy/build/pdf.mjs";
 
 export type { PDFDocumentProxy, PDFPageProxy, RenderTask } from "pdfjs-dist/legacy/build/pdf.mjs";
 
-/** Path of the widget's files inside the app's deployment, as produced by rollup.config.mjs. */
-const WIDGET_DIR = "widgets/disaemea/preview/";
+/**
+ * Folder the Mendix client serves widget files from, relative to the app root: "dist/" for the React
+ * client (Preview.mjs) and "widgets/" for the Dojo client (Preview.js). rollup.config.mjs replaces the
+ * placeholder per bundle; it is only left as is in unit tests.
+ */
+const CLIENT_ROOT: string = "__PREVIEW_CLIENT_ROOT__";
+/** Path of the widget inside that folder: the package path and widget name, lower case. */
+const WIDGET_DIR = "disaemea/preview/";
 /** Must match TARGET_DIR in rollup.config.mjs. */
-const PDFJS_ASSET_DIR = "pdfjs/";
+const PDFJS_ASSET_DIR = "assets/pdfjs/";
 
 /** pdf.js renders PDF points; 100% zoom in pdf.js viewers means 96 CSS px per 72 PDF points. */
 export const PDF_TO_CSS_UNITS = 96 / 72;
@@ -23,7 +29,7 @@ declare global {
 /** Absolute URL of the folder holding the pdf.js worker and assets. */
 export function getAssetBaseUrl(): string {
     const appRoot = new URL(window.mx?.remoteUrl || "/", window.location.href);
-    return new URL(WIDGET_DIR + PDFJS_ASSET_DIR, appRoot).href;
+    return new URL(CLIENT_ROOT + WIDGET_DIR + PDFJS_ASSET_DIR, appRoot).href;
 }
 
 export function loadPdfDocument(url: string): PDFDocumentLoadingTask {

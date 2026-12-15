@@ -46,7 +46,7 @@ Requires **Node.js ^22.18.0** (enforced by `@mendix/pluggable-widgets-tools` 10.
 
 ### pdf.js assets
 
-`rollup.config.mjs` copies the pdf.js worker, wasm decoders, CMaps, standard fonts and ICC profiles into the widget package (`widgets/disaemea/preview/pdfjs/`). `src/utils/pdfjs.ts` points pdf.js at that folder via `mx.remoteUrl`. Keep the folder name in both files in sync.
+`rollup.config.mjs` copies the pdf.js worker, wasm decoders, CMaps, standard fonts and ICC profiles into the widget's assets folder (`disaemea/preview/assets/pdfjs/` in the .mpk). They have to be under `assets/`: the React client's bundler (Rollup or rspack) copies `assets/` to `dist/` as-is but drops other JavaScript files, such as the pdf.js worker. At runtime the React client serves them from `dist/disaemea/preview/assets/pdfjs/` and the Dojo client from `widgets/disaemea/preview/assets/pdfjs/`; `rollup.config.mjs` writes the right folder into each bundle and `src/utils/pdfjs.ts` builds the URL from it via `mx.remoteUrl`. Keep the folder names in both files in sync.
 
 ## License
 
