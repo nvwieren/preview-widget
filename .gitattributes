@@ -19,3 +19,9 @@
 *.png binary
 *.jpg binary
 *.gif binary
+
+# Mendix test projects: Studio Pro owns these files and writes its generated sources
+# (javasource, javascriptsource, ...) with CRLF, Marketplace module files with LF.
+# Store them byte-for-byte, without line-ending conversion, so regenerating them only
+# shows up in git status when their content really changes.
+tests/** -text -eol

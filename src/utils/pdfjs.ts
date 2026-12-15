@@ -2,6 +2,8 @@
 // Mendix supports without relying on the very latest JS built-ins.
 import { getDocument, GlobalWorkerOptions, type PDFDocumentLoadingTask } from "pdfjs-dist/legacy/build/pdf.mjs";
 
+export { normalizeUnicode, TextLayer } from "pdfjs-dist/legacy/build/pdf.mjs";
+
 export type { PDFDocumentProxy, PDFPageProxy, RenderTask } from "pdfjs-dist/legacy/build/pdf.mjs";
 
 /** Path of the widget's files inside the app's deployment, as produced by rollup.config.mjs. */
@@ -41,8 +43,10 @@ export function loadPdfDocument(url: string): PDFDocumentLoadingTask {
     });
 }
 
+/** True for the errors pdf.js raises when a canvas render or text layer is cancelled on purpose. */
 export function isRenderingCancelled(error: unknown): boolean {
-    return (error as { name?: string } | null)?.name === "RenderingCancelledException";
+    const name = (error as { name?: string } | null)?.name;
+    return name === "RenderingCancelledException" || name === "AbortException";
 }
 
 export function describePdfError(error: unknown): string {
